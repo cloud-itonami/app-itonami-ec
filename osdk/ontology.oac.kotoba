@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-ec
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.econchainstorefront.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-ec")
+  (:iri-base "https://itonami.cloud/ns/ec-onchain-storefront#")
+
+  (class :ec-onchain-storefront/StorefrontCatalog
+    (:extends [:kotoba/Resource])
+    (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
+    (:primary-key :ec-onchain-storefront/entityId)
+    (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/catalogName :ec-onchain-storefront/pdsRecordUri :ec-onchain-storefront/productCount :ec-onchain-storefront/lastModified :ec-onchain-storefront/isLive])
+    (:invariant "A StorefrontCatalog must contain at least one active ProductListing before it can be marked isLive.")
+    (:meaning "catalog-aggregate-root"))
+
+  (class :ec-onchain-storefront/ProductListing
+    (:extends [:kotoba/Resource])
+    (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
+    (:primary-key :ec-onchain-storefront/entityId)
+    (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/productName :ec-onchain-storefront/unitPriceUsdc :ec-onchain-storefront/inventoryCount :ec-onchain-storefront/ipfsCid :ec-onchain-storefront/isActive])
+    (:invariant "orderTotalUsdc must equal titheAmountUsdc + netSettlementUsdc, and titheAmountUsdc must equal orderTotalUsdc * 0.10.")
+    (:meaning "order-aggregate-root"))
+
+  (class :ec-onchain-storefront/PurchaseOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
+    (:primary-key :ec-onchain-storefront/entityId)
+    (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/orderTotalUsdc :ec-onchain-storefront/titheAmountUsdc :ec-onchain-storefront/netSettlementUsdc :ec-onchain-storefront/orderTimestamp :ec-onchain-storefront/isSettled])
+    (:invariant "settledAmountUsdc must equal netSettlementUsdc + titheRoutedUsdc from the associated PurchaseOrder.")
+    (:meaning "settlement-aggregate-root"))
+
+  (class :ec-onchain-storefront/SettlementRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
+    (:primary-key :ec-onchain-storefront/entityId)
+    (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/txHash :ec-onchain-storefront/settledAmountUsdc :ec-onchain-storefront/titheRoutedUsdc :ec-onchain-storefront/settlementTimestamp :ec-onchain-storefront/isConfirmed])
+    (:invariant "titheRate is fixed at 0.10 per the constitutional Public-Fund split; allocatedUsdc must be non-negative.")
+    (:meaning "tithe-policy-root"))
+
+  (class :ec-onchain-storefront/TitheAllocation
+    (:extends [:kotoba/Resource])
+    (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
+    (:primary-key :ec-onchain-storefront/entityId)
+    (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/titheRate :ec-onchain-storefront/allocatedUsdc :ec-onchain-storefront/allocationTimestamp :ec-onchain-storefront/isFinalized])
+    (:invariant "revisionVersion must be monotonically increasing; isSynced must be true before any downstream settlement can reference the record.")
+    (:meaning "storage-record-root"))
+
+  (class :ec-onchain-storefront/PdsRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
+    (:primary-key :ec-onchain-storefront/entityId)
+    (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/recordType :ec-onchain-storefront/recordUri :ec-onchain-storefront/revisionVersion :ec-onchain-storefront/isSynced])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An AT Protocol Personal Data Server record used to store catalog or order data."))
+
+  (relation :ec-onchain-storefront/catalogContainsListing
+    (:from :ec-onchain-storefront/StorefrontCatalog)
+    (:to :ec-onchain-storefront/ProductListing)
+    (:foreign-key :ec-onchain-storefront/entityId))
+
+  (relation :ec-onchain-storefront/listingGeneratesOrder
+    (:from :ec-onchain-storefront/ProductListing)
+    (:to :ec-onchain-storefront/PurchaseOrder)
+    (:foreign-key :ec-onchain-storefront/entityId))
+
+  (relation :ec-onchain-storefront/orderSettlesViaRecord
+    (:from :ec-onchain-storefront/PurchaseOrder)
+    (:to :ec-onchain-storefront/SettlementRecord)
+    (:foreign-key :ec-onchain-storefront/entityId))
+
+  (relation :ec-onchain-storefront/settlementAllocatesTithe
+    (:from :ec-onchain-storefront/SettlementRecord)
+    (:to :ec-onchain-storefront/TitheAllocation)
+    (:foreign-key :ec-onchain-storefront/entityId))
+
+  (relation :ec-onchain-storefront/catalogStoredAsPdsRecord
+    (:from :ec-onchain-storefront/StorefrontCatalog)
+    (:to :ec-onchain-storefront/PdsRecord)
+    (:foreign-key :ec-onchain-storefront/entityId))
+
+  (action :ec-onchain-storefront/publish-catalog
+    (:target :ec-onchain-storefront/StorefrontCatalog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a new storefront catalog as an AT Protocol PDS record and marks it live."))
+
+  (action :ec-onchain-storefront/place-order
+    (:target :ec-onchain-storefront/PurchaseOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a purchase order from product listings, computing the tithe split automatically."))
+
+  (action :ec-onchain-storefront/settle-order
+    (:target :ec-onchain-storefront/SettlementRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates on-chain USDC settlement for a purchase order via TitheRouter."))
+
+  (action :ec-onchain-storefront/allocate-tithe
+    (:target :ec-onchain-storefront/TitheAllocation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the constitutional 10% Public-Fund tithe split for a settlement."))
+
+  (action :ec-onchain-storefront/sync-pds-record
+    (:target :ec-onchain-storefront/PdsRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Syncs a PDS record to IPFS and updates its revision version."))
+
+)
