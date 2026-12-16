@@ -1,0 +1,21 @@
+{
+  "schema": "awai-repo-ci.v1",
+  "image": "awai-ci-node24:20261216",
+  "jobs": [
+    {
+      "id": "osdk",
+      "install": [
+        "pnpm --dir osdk install"
+      ],
+      "steps": [
+        {
+          "id": "osdk-check",
+          "run": "pnpm --dir osdk run check",
+          "env": {
+            "NODE_OPTIONS": "--max-old-space-size=4096"
+          }
+        }
+      ]
+    }
+  ]
+}
