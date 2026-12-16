@@ -5,8 +5,9 @@
 (ontology cloud.itonami.econchainstorefront.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
-  (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:status :confirmed)
+  (:canonical-authority "cloud-itonami/itonami:ontology/omise-okaimono-ontology.kotoba")
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-ec")
   (:iri-base "https://itonami.cloud/ns/ec-onchain-storefront#")
 
@@ -15,6 +16,7 @@
     (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
     (:primary-key :ec-onchain-storefront/entityId)
     (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/catalogName :ec-onchain-storefront/pdsRecordUri :ec-onchain-storefront/productCount :ec-onchain-storefront/lastModified :ec-onchain-storefront/isLive])
+    (:canonical-class :omise-okaimono/OmiseShouten)
     (:invariant "A StorefrontCatalog must contain at least one active ProductListing before it can be marked isLive.")
     (:meaning "catalog-aggregate-root"))
 
@@ -23,40 +25,45 @@
     (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
     (:primary-key :ec-onchain-storefront/entityId)
     (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/productName :ec-onchain-storefront/unitPriceUsdc :ec-onchain-storefront/inventoryCount :ec-onchain-storefront/ipfsCid :ec-onchain-storefront/isActive])
-    (:invariant "orderTotalUsdc must equal titheAmountUsdc + netSettlementUsdc, and titheAmountUsdc must equal orderTotalUsdc * 0.10.")
-    (:meaning "order-aggregate-root"))
+    (:canonical-class :omise-okaimono/OmiseShouhin)
+    (:invariant "ProductListing unitPriceUsdc must be positive, inventoryCount >= 0, and ipfsCid must bind OEM/GTIN provenance (INV-EC-02/03).")
+    (:meaning "product-listing-entity"))
 
   (class :ec-onchain-storefront/PurchaseOrder
     (:extends [:kotoba/Resource])
     (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
     (:primary-key :ec-onchain-storefront/entityId)
     (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/orderTotalUsdc :ec-onchain-storefront/titheAmountUsdc :ec-onchain-storefront/netSettlementUsdc :ec-onchain-storefront/orderTimestamp :ec-onchain-storefront/isSettled])
-    (:invariant "settledAmountUsdc must equal netSettlementUsdc + titheRoutedUsdc from the associated PurchaseOrder.")
-    (:meaning "settlement-aggregate-root"))
+    (:canonical-class :omise-okaimono/OmiseChuumon)
+    (:invariant "orderTotalUsdc must equal titheAmountUsdc + netSettlementUsdc, and titheAmountUsdc must equal exact 10% TitheRouter split (INV-EC-01).")
+    (:meaning "order-aggregate-root"))
 
   (class :ec-onchain-storefront/SettlementRecord
     (:extends [:kotoba/Resource])
     (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
     (:primary-key :ec-onchain-storefront/entityId)
     (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/txHash :ec-onchain-storefront/settledAmountUsdc :ec-onchain-storefront/titheRoutedUsdc :ec-onchain-storefront/settlementTimestamp :ec-onchain-storefront/isConfirmed])
-    (:invariant "titheRate is fixed at 0.10 per the constitutional Public-Fund split; allocatedUsdc must be non-negative.")
-    (:meaning "tithe-policy-root"))
+    (:canonical-class :omise-okaimono/OmiseKessan)
+    (:invariant "settledAmountUsdc must equal netSettlementUsdc + titheRoutedUsdc from the associated PurchaseOrder and enforce ADR-0014 HC-Gate requiresOwner=true (INV-EC-08).")
+    (:meaning "settlement-aggregate-root"))
 
   (class :ec-onchain-storefront/TitheAllocation
     (:extends [:kotoba/Resource])
     (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
     (:primary-key :ec-onchain-storefront/entityId)
     (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/titheRate :ec-onchain-storefront/allocatedUsdc :ec-onchain-storefront/allocationTimestamp :ec-onchain-storefront/isFinalized])
-    (:invariant "revisionVersion must be monotonically increasing; isSynced must be true before any downstream settlement can reference the record.")
-    (:meaning "storage-record-root"))
+    (:canonical-class :omise-okaimono/ShuppishaSeisanDaicho)
+    (:invariant "titheRate is fixed at 0.10 per the constitutional Public-Fund split; allocatedUsdc must be non-negative (INV-EC-01/14).")
+    (:meaning "tithe-policy-root"))
 
   (class :ec-onchain-storefront/PdsRecord
     (:extends [:kotoba/Resource])
     (:implements [:ec-onchain-storefront/DomainGovernedArtifact])
     (:primary-key :ec-onchain-storefront/entityId)
     (:required [:ec-onchain-storefront/entityId :ec-onchain-storefront/recordType :ec-onchain-storefront/recordUri :ec-onchain-storefront/revisionVersion :ec-onchain-storefront/isSynced])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An AT Protocol Personal Data Server record used to store catalog or order data."))
+    (:canonical-class :omise-okaimono/ShobaiKansaShosho)
+    (:invariant "revisionVersion must be monotonically increasing; isSynced must be true before any downstream settlement can reference the record; Data != Authority.")
+    (:meaning "storage-record-root"))
 
   (relation :ec-onchain-storefront/catalogContainsListing
     (:from :ec-onchain-storefront/StorefrontCatalog)
@@ -99,12 +106,14 @@
     (:target :ec-onchain-storefront/SettlementRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
+    (:requires-owner true)
     (:meaning "Initiates on-chain USDC settlement for a purchase order via TitheRouter."))
 
   (action :ec-onchain-storefront/allocate-tithe
     (:target :ec-onchain-storefront/TitheAllocation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
+    (:requires-owner true)
     (:meaning "Records the constitutional 10% Public-Fund tithe split for a settlement."))
 
   (action :ec-onchain-storefront/sync-pds-record
