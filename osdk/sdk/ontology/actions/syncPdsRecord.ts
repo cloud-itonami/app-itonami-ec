@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace syncPdsRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    digest: {
+      displayName: 'Digest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,6 +59,12 @@ export namespace syncPdsRecord {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     recordType: {
       displayName: 'RecordType';
       multiplicity: false;
@@ -59,11 +77,17 @@ export namespace syncPdsRecord {
       nullable: false;
       type: 'string';
     };
-    revisionVersion: {
-      displayName: 'RevisionVersion';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    syncedAt: {
+      displayName: 'SyncedAt';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +104,14 @@ export namespace syncPdsRecord {
   };
 
   /**
-   * Syncs a PDS record to IPFS and updates its revision version.
+   * Synchronizes a PdsRecord with the AT Protocol Personal Data Server, verifying content integrity via SHA-256 digest.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly digest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,11 +123,15 @@ export namespace syncPdsRecord {
 
     readonly isSynced?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly recordType: ActionParam.PrimitiveType<'string'>;
 
     readonly recordUri: ActionParam.PrimitiveType<'string'>;
 
-    readonly revisionVersion: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly syncedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace syncPdsRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Syncs a PDS record to IPFS and updates its revision version.
+     * Synchronizes a PdsRecord with the AT Protocol Personal Data Server, verifying content integrity via SHA-256 digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: syncPdsRecord.Params,
@@ -124,28 +156,32 @@ export namespace syncPdsRecord {
 }
 
 /**
- * Syncs a PDS record to IPFS and updates its revision version.
+ * Synchronizes a PdsRecord with the AT Protocol Personal Data Server, verifying content integrity via SHA-256 digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [digest]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isSynced]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} recordType
  * @param {ActionParam.PrimitiveType<"string">} recordUri
- * @param {ActionParam.PrimitiveType<"integer">} revisionVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} syncedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface syncPdsRecord extends ActionDefinition<syncPdsRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'syncPdsRecord';
-    description: 'Syncs a PDS record to IPFS and updates its revision version.';
+    description: 'Synchronizes a PdsRecord with the AT Protocol Personal Data Server, verifying content integrity via SHA-256 digest.';
     displayName: 'Sync PDS Record';
     modifiedEntities: {
       PdsRecord: {

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-ec under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objStorefrontCatalog = defineObject({
   apiName: "StorefrontCatalog",
   displayName: "Storefront Catalog",
   pluralDisplayName: "Storefront Catalogs",
-  description: "A PDS-hosted catalog record that enumerates the products offered by the storefront.",
+  description: "A published catalog of product listings hosted as an AT Protocol PDS record, serving as the authoritative source of sellable inventory.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,13 +136,16 @@ export const objStorefrontCatalog = defineObject({
     entityId: str(),
     catalogName: str(),
     pdsRecordUri: str(),
-    productCount: int(),
-    lastModified: ts(),
+    publishedAt: ts(),
+    listingCount: int(),
     isLive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,7 +155,7 @@ export const objProductListing = defineObject({
   apiName: "ProductListing",
   displayName: "Product Listing",
   pluralDisplayName: "Product Listings",
-  description: "An individual product entry within the storefront catalog, stored as a PDS record.",
+  description: "An individual product entry within a StorefrontCatalog, defining what is offered for sale on-chain.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -116,13 +163,15 @@ export const objProductListing = defineObject({
     entityId: str(),
     productName: str(),
     unitPriceUsdc: dbl(),
-    inventoryCount: int(),
-    ipfsCid: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    stockQuantity: int(),
+    currencyCode: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +181,24 @@ export const objPurchaseOrder = defineObject({
   apiName: "PurchaseOrder",
   displayName: "Purchase Order",
   pluralDisplayName: "Purchase Orders",
-  description: "An order record created when a buyer purchases products from the storefront catalog.",
+  description: "An order placed by a buyer against one or more ProductListings, tracked from placement through settlement.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    orderTotalUsdc: dbl(),
-    titheAmountUsdc: dbl(),
-    netSettlementUsdc: dbl(),
-    orderTimestamp: ts(),
+    orderStatus: str(),
+    totalAmountUsdc: dbl(),
+    placedAt: ts(),
+    settledAt: ts(),
     isSettled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,7 +208,7 @@ export const objSettlementRecord = defineObject({
   apiName: "SettlementRecord",
   displayName: "Settlement Record",
   pluralDisplayName: "Settlement Records",
-  description: "An on-chain settlement event for a purchase order, routed through TitheRouter.",
+  description: "An on-chain settlement transaction record for a PurchaseOrder, capturing the USDC transfer and routing details.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -164,13 +216,16 @@ export const objSettlementRecord = defineObject({
     entityId: str(),
     txHash: str(),
     settledAmountUsdc: dbl(),
-    titheRoutedUsdc: dbl(),
-    settlementTimestamp: ts(),
-    isConfirmed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    titheAmountUsdc: dbl(),
+    netAmountUsdc: dbl(),
+    settledAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,20 +235,23 @@ export const objTitheAllocation = defineObject({
   apiName: "TitheAllocation",
   displayName: "Tithe Allocation",
   pluralDisplayName: "Tithe Allocations",
-  description: "A record tracking the constitutional 10% Public-Fund tithe split for a settlement.",
+  description: "A record of the constitutional 10% Public-Fund tithe split applied to a settlement, managed by TitheRouter.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    titheRate: dbl(),
-    allocatedUsdc: dbl(),
-    allocationTimestamp: ts(),
-    isFinalized: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    allocationPercent: dbl(),
+    allocatedAmountUsdc: dbl(),
+    routerAddress: str(),
+    allocatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,7 +261,7 @@ export const objPdsRecord = defineObject({
   apiName: "PdsRecord",
   displayName: "PDS Record",
   pluralDisplayName: "PDS Records",
-  description: "An AT Protocol Personal Data Server record used to store catalog or order data.",
+  description: "An AT Protocol Personal Data Server record used to persist catalog and order artifacts in a decentralized manner.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -211,12 +269,16 @@ export const objPdsRecord = defineObject({
     entityId: str(),
     recordType: str(),
     recordUri: str(),
-    revisionVersion: int(),
+    syncedAt: ts(),
     isSynced: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    digest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -227,64 +289,64 @@ export const linkCatalogContainsListing = defineLink({
   one: {
     object: objStorefrontCatalog,
     metadata: {
-      apiName: "productListings",
-      displayName: "productListings",
-      pluralDisplayName: "productListings",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objProductListing,
-    metadata: {
       apiName: "catalogRecord",
       displayName: "catalogRecord",
       pluralDisplayName: "catalogRecord",
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objProductListing,
+    metadata: {
+      apiName: "listingEntries",
+      displayName: "listingEntries",
+      pluralDisplayName: "listingEntries",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkListingGeneratesOrder = defineLink({
-  apiName: "listingGeneratesOrder",
+export const linkOrderReferencesListing = defineLink({
+  apiName: "orderReferencesListing",
   one: {
-    object: objProductListing,
+    object: objPurchaseOrder,
     metadata: {
-      apiName: "generatedOrders",
-      displayName: "generatedOrders",
-      pluralDisplayName: "generatedOrders",
+      apiName: "orderRecord",
+      displayName: "orderRecord",
+      pluralDisplayName: "orderRecord",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPurchaseOrder,
+    object: objProductListing,
     metadata: {
-      apiName: "sourceListing",
-      displayName: "sourceListing",
-      pluralDisplayName: "sourceListing",
+      apiName: "referencedListings",
+      displayName: "referencedListings",
+      pluralDisplayName: "referencedListings",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOrderSettlesViaRecord = defineLink({
-  apiName: "orderSettlesViaRecord",
+export const linkOrderSettledByRecord = defineLink({
+  apiName: "orderSettledByRecord",
   one: {
     object: objPurchaseOrder,
     metadata: {
-      apiName: "settlementRecords",
-      displayName: "settlementRecords",
-      pluralDisplayName: "settlementRecords",
+      apiName: "orderRecordViaOrderSettledByRecord",
+      displayName: "orderRecordViaOrderSettledByRecord",
+      pluralDisplayName: "orderRecordViaOrderSettledByRecord",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSettlementRecord,
     metadata: {
-      apiName: "settledOrder",
-      displayName: "settledOrder",
-      pluralDisplayName: "settledOrder",
+      apiName: "settlementRecords",
+      displayName: "settlementRecords",
+      pluralDisplayName: "settlementRecords",
       visibility: "NORMAL",
     },
   },
@@ -296,28 +358,37 @@ export const linkSettlementAllocatesTithe = defineLink({
   one: {
     object: objSettlementRecord,
     metadata: {
-      apiName: "titheAllocations",
-      displayName: "titheAllocations",
-      pluralDisplayName: "titheAllocations",
+      apiName: "settlementRecord",
+      displayName: "settlementRecord",
+      pluralDisplayName: "settlementRecord",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objTitheAllocation,
     metadata: {
-      apiName: "sourceSettlement",
-      displayName: "sourceSettlement",
-      pluralDisplayName: "sourceSettlement",
+      apiName: "titheAllocations",
+      displayName: "titheAllocations",
+      pluralDisplayName: "titheAllocations",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCatalogStoredAsPdsRecord = defineLink({
-  apiName: "catalogStoredAsPdsRecord",
+export const linkCatalogPersistedAsPds = defineLink({
+  apiName: "catalogPersistedAsPds",
   one: {
     object: objStorefrontCatalog,
+    metadata: {
+      apiName: "catalogRecordViaCatalogPersistedAsPds",
+      displayName: "catalogRecordViaCatalogPersistedAsPds",
+      pluralDisplayName: "catalogRecordViaCatalogPersistedAsPds",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPdsRecord,
     metadata: {
       apiName: "pdsRecords",
       displayName: "pdsRecords",
@@ -325,29 +396,66 @@ export const linkCatalogStoredAsPdsRecord = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objPdsRecord,
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "ecOnchainStorefrontToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "hostedCatalog",
-      displayName: "hostedCatalog",
-      pluralDisplayName: "hostedCatalog",
+      apiName: "ecOnchainStorefrontGovernedRecords",
+      displayName: "ecOnchainStorefrontGovernedRecords",
+      pluralDisplayName: "ecOnchainStorefrontGovernedRecords",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  toMany: {
+    object: objStorefrontCatalog,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "ecOnchainStorefrontToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "ecOnchainStorefrontDomainItems",
+      displayName: "ecOnchainStorefrontDomainItems",
+      pluralDisplayName: "ecOnchainStorefrontDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objStorefrontCatalog,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionPublishCatalog = defineCreateObjectAction({
   objectType: objStorefrontCatalog,
   apiName: "publish-catalog",
   displayName: "Publish Catalog",
-  description: "Publishes a new storefront catalog as an AT Protocol PDS record and marks it live.",
+  description: "Publishes a StorefrontCatalog as an AT Protocol PDS record, making its product listings available for purchase.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     catalogName: reqStr(),
     pdsRecordUri: reqStr(),
-    productCount: reqInt(),
+    publishedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -360,13 +468,13 @@ export const actionPlaceOrder = defineCreateObjectAction({
   objectType: objPurchaseOrder,
   apiName: "place-order",
   displayName: "Place Order",
-  description: "Creates a purchase order from product listings, computing the tithe split automatically.",
+  description: "Creates a new PurchaseOrder referencing one or more ProductListings and initiates the on-chain settlement flow.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    orderTotalUsdc: reqDbl(),
-    titheAmountUsdc: reqDbl(),
-    netSettlementUsdc: reqDbl(),
+    orderStatus: reqStr(),
+    totalAmountUsdc: reqDbl(),
+    placedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -376,16 +484,16 @@ export const actionPlaceOrder = defineCreateObjectAction({
 });
 
 export const actionSettleOrder = defineCreateObjectAction({
-  objectType: objSettlementRecord,
+  objectType: objPurchaseOrder,
   apiName: "settle-order",
   displayName: "Settle Order",
-  description: "Initiates on-chain USDC settlement for a purchase order via TitheRouter.",
+  description: "Executes on-chain USDC settlement for a PurchaseOrder, triggering the constitutional tithe split via TitheRouter.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    txHash: reqStr(),
-    settledAmountUsdc: reqDbl(),
-    titheRoutedUsdc: reqDbl(),
+    orderStatus: reqStr(),
+    totalAmountUsdc: reqDbl(),
+    placedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,13 +506,13 @@ export const actionAllocateTithe = defineCreateObjectAction({
   objectType: objTitheAllocation,
   apiName: "allocate-tithe",
   displayName: "Allocate Tithe",
-  description: "Records the constitutional 10% Public-Fund tithe split for a settlement.",
+  description: "Records the constitutional 10% Public-Fund tithe allocation for a SettlementRecord through the TitheRouter contract.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    titheRate: reqDbl(),
-    allocatedUsdc: reqDbl(),
-    allocationTimestamp: reqTs(),
+    allocationPercent: reqDbl(),
+    allocatedAmountUsdc: reqDbl(),
+    routerAddress: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,13 +525,13 @@ export const actionSyncPdsRecord = defineCreateObjectAction({
   objectType: objPdsRecord,
   apiName: "sync-pds-record",
   displayName: "Sync PDS Record",
-  description: "Syncs a PDS record to IPFS and updates its revision version.",
+  description: "Synchronizes a PdsRecord with the AT Protocol Personal Data Server, verifying content integrity via SHA-256 digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     recordType: reqStr(),
     recordUri: reqStr(),
-    revisionVersion: reqInt(),
+    syncedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

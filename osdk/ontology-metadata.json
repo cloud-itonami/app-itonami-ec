@@ -2,7 +2,7 @@
   "actionTypes": {
     "allocate-tithe": {
       "apiName": "allocate-tithe",
-      "description": "Records the constitutional 10% Public-Fund tithe split for a settlement.",
+      "description": "Records the constitutional 10% Public-Fund tithe allocation for a SettlementRecord through the TitheRouter contract.",
       "displayName": "Allocate Tithe",
       "operations": [
         {
@@ -11,22 +11,40 @@
         }
       ],
       "parameters": {
-        "allocatedUsdc": {
+        "allocatedAmountUsdc": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "AllocatedUsdc",
+          "displayName": "AllocatedAmountUsdc",
           "required": true,
           "typeClasses": []
         },
-        "allocationTimestamp": {
+        "allocatedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "AllocationTimestamp",
+          "displayName": "AllocatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "allocationPercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "AllocationPercent",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -118,21 +136,30 @@
             }
           }
         },
-        "isFinalized": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsFinalized",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "titheRate": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TitheRate",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "routerAddress": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RouterAddress",
           "required": true,
           "typeClasses": []
         },
@@ -160,7 +187,7 @@
     },
     "place-order": {
       "apiName": "place-order",
-      "description": "Creates a purchase order from product listings, computing the tithe split automatically.",
+      "description": "Creates a new PurchaseOrder referencing one or more ProductListings and initiates the on-chain settlement flow.",
       "displayName": "Place Order",
       "operations": [
         {
@@ -169,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -267,39 +303,57 @@
           "required": false,
           "typeClasses": []
         },
-        "netSettlementUsdc": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "NetSettlementUsdc",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "orderStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OrderStatus",
           "required": true,
           "typeClasses": []
         },
-        "orderTimestamp": {
+        "placedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "OrderTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
-        "orderTotalUsdc": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "OrderTotalUsdc",
+          "displayName": "PlacedAt",
           "required": true,
           "typeClasses": []
         },
-        "titheAmountUsdc": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "settledAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SettledAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalAmountUsdc": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "TitheAmountUsdc",
+          "displayName": "TotalAmountUsdc",
           "required": true,
           "typeClasses": []
         },
@@ -327,7 +381,7 @@
     },
     "publish-catalog": {
       "apiName": "publish-catalog",
-      "description": "Publishes a new storefront catalog as an AT Protocol PDS record and marks it live.",
+      "description": "Publishes a StorefrontCatalog as an AT Protocol PDS record, making its product listings available for purchase.",
       "displayName": "Publish Catalog",
       "operations": [
         {
@@ -336,6 +390,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "catalogName": {
           "dataType": {
             "type": "string"
@@ -443,12 +506,21 @@
           "required": false,
           "typeClasses": []
         },
-        "lastModified": {
+        "listingCount": {
           "dataType": {
-            "type": "timestamp"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "LastModified",
+          "displayName": "ListingCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -461,13 +533,22 @@
           "required": true,
           "typeClasses": []
         },
-        "productCount": {
+        "publishedAt": {
           "dataType": {
-            "type": "integer"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "ProductCount",
+          "displayName": "PublishedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -494,15 +575,24 @@
     },
     "settle-order": {
       "apiName": "settle-order",
-      "description": "Initiates on-chain USDC settlement for a purchase order via TitheRouter.",
+      "description": "Executes on-chain USDC settlement for a PurchaseOrder, triggering the constitutional tithe split via TitheRouter.",
       "displayName": "Settle Order",
       "operations": [
         {
-          "objectTypeApiName": "SettlementRecord",
+          "objectTypeApiName": "PurchaseOrder",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -592,48 +682,66 @@
             }
           }
         },
-        "isConfirmed": {
+        "isSettled": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsConfirmed",
+          "displayName": "IsSettled",
           "required": false,
           "typeClasses": []
         },
-        "settledAmountUsdc": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "SettledAmountUsdc",
-          "required": true,
-          "typeClasses": []
-        },
-        "settlementTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SettlementTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
-        "titheRoutedUsdc": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "TitheRoutedUsdc",
-          "required": true,
-          "typeClasses": []
-        },
-        "txHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TxHash",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "orderStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OrderStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "placedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PlacedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "settledAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SettledAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalAmountUsdc": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TotalAmountUsdc",
           "required": true,
           "typeClasses": []
         },
@@ -661,7 +769,7 @@
     },
     "sync-pds-record": {
       "apiName": "sync-pds-record",
-      "description": "Syncs a PDS record to IPFS and updates its revision version.",
+      "description": "Synchronizes a PdsRecord with the AT Protocol Personal Data Server, verifying content integrity via SHA-256 digest.",
       "displayName": "Sync PDS Record",
       "operations": [
         {
@@ -670,6 +778,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -677,6 +794,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "digest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Digest",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -768,6 +894,15 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "recordType": {
           "dataType": {
             "type": "string"
@@ -786,12 +921,21 @@
           "required": true,
           "typeClasses": []
         },
-        "revisionVersion": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RevisionVersion",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "syncedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SyncedAt",
           "required": true,
           "typeClasses": []
         },
@@ -820,117 +964,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-ec under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "PdsRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -939,11 +1075,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostedCatalog",
+          "apiName": "pdsRecords",
           "cardinality": "ONE",
-          "displayName": "hostedCatalog",
+          "displayName": "pdsRecords",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.StorefrontCatalog.catalog-stored-as-pds-record.PdsRecord",
+          "linkTypeRid": "ri.StorefrontCatalog.catalog-persisted-as-pds.PdsRecord",
           "objectTypeApiName": "StorefrontCatalog",
           "status": "ACTIVE"
         }
@@ -952,7 +1088,7 @@
         "aliases": [],
         "apiName": "PdsRecord",
         "datasources": [],
-        "description": "An AT Protocol Personal Data Server record used to store catalog or order data.",
+        "description": "An AT Protocol Personal Data Server record used to persist catalog and order artifacts in a decentralized manner.",
         "displayName": "PDS Record",
         "icon": {
           "color": "#2D72D2",
@@ -962,12 +1098,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PdsRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.PdsRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "digest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Digest",
+            "rid": "ri.PdsRecord.digest",
             "status": {
               "type": "active"
             },
@@ -1034,6 +1194,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PdsRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "recordType": {
             "dataType": {
               "type": "string"
@@ -1058,12 +1230,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "revisionVersion": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RevisionVersion",
-            "rid": "ri.PdsRecord.revisionVersion",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PdsRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "syncedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SyncedAt",
+            "rid": "ri.PdsRecord.syncedAt",
             "status": {
               "type": "active"
             },
@@ -1104,7 +1288,7 @@
     "ProductListing": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1113,19 +1297,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "catalogRecord",
+          "apiName": "listingEntries",
           "cardinality": "ONE",
-          "displayName": "catalogRecord",
+          "displayName": "listingEntries",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.StorefrontCatalog.catalog-contains-listing.ProductListing",
           "objectTypeApiName": "StorefrontCatalog",
           "status": "ACTIVE"
         },
         {
-          "apiName": "generatedOrders",
-          "cardinality": "MANY",
-          "displayName": "generatedOrders",
-          "linkTypeRid": "ri.ProductListing.listing-generates-order.PurchaseOrder",
+          "apiName": "referencedListings",
+          "cardinality": "ONE",
+          "displayName": "referencedListings",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PurchaseOrder.order-references-listing.ProductListing",
           "objectTypeApiName": "PurchaseOrder",
           "status": "ACTIVE"
         }
@@ -1134,7 +1319,7 @@
         "aliases": [],
         "apiName": "ProductListing",
         "datasources": [],
-        "description": "An individual product entry within the storefront catalog, stored as a PDS record.",
+        "description": "An individual product entry within a StorefrontCatalog, defining what is offered for sale on-chain.",
         "displayName": "Product Listing",
         "icon": {
           "color": "#2D72D2",
@@ -1144,12 +1329,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProductListing.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.ProductListing.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currencyCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CurrencyCode",
+            "rid": "ri.ProductListing.currencyCode",
             "status": {
               "type": "active"
             },
@@ -1204,36 +1413,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "inventoryCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "InventoryCount",
-            "rid": "ri.ProductListing.inventoryCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "ipfsCid": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "IpfsCid",
-            "rid": "ri.ProductListing.ipfsCid",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.ProductListing.isActive",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProductListing.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1246,6 +1431,30 @@
             },
             "displayName": "ProductName",
             "rid": "ri.ProductListing.productName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProductListing.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "stockQuantity": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StockQuantity",
+            "rid": "ri.ProductListing.stockQuantity",
             "status": {
               "type": "active"
             },
@@ -1298,7 +1507,7 @@
     "PurchaseOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1307,19 +1516,18 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceListing",
-          "cardinality": "ONE",
-          "displayName": "sourceListing",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ProductListing.listing-generates-order.PurchaseOrder",
+          "apiName": "orderRecord",
+          "cardinality": "MANY",
+          "displayName": "orderRecord",
+          "linkTypeRid": "ri.PurchaseOrder.order-references-listing.ProductListing",
           "objectTypeApiName": "ProductListing",
           "status": "ACTIVE"
         },
         {
-          "apiName": "settlementRecords",
+          "apiName": "orderRecordViaOrderSettledByRecord",
           "cardinality": "MANY",
-          "displayName": "settlementRecords",
-          "linkTypeRid": "ri.PurchaseOrder.order-settles-via-record.SettlementRecord",
+          "displayName": "orderRecordViaOrderSettledByRecord",
+          "linkTypeRid": "ri.PurchaseOrder.order-settled-by-record.SettlementRecord",
           "objectTypeApiName": "SettlementRecord",
           "status": "ACTIVE"
         }
@@ -1328,7 +1536,7 @@
         "aliases": [],
         "apiName": "PurchaseOrder",
         "datasources": [],
-        "description": "An order record created when a buyer purchases products from the storefront catalog.",
+        "description": "An order placed by a buyer against one or more ProductListings, tracked from placement through settlement.",
         "displayName": "Purchase Order",
         "icon": {
           "color": "#2D72D2",
@@ -1338,6 +1546,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PurchaseOrder.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1410,48 +1630,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "netSettlementUsdc": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "NetSettlementUsdc",
-            "rid": "ri.PurchaseOrder.netSettlementUsdc",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PurchaseOrder.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "orderTimestamp": {
+          "orderStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OrderStatus",
+            "rid": "ri.PurchaseOrder.orderStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "placedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "OrderTimestamp",
-            "rid": "ri.PurchaseOrder.orderTimestamp",
+            "displayName": "PlacedAt",
+            "rid": "ri.PurchaseOrder.placedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "orderTotalUsdc": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "OrderTotalUsdc",
-            "rid": "ri.PurchaseOrder.orderTotalUsdc",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PurchaseOrder.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "titheAmountUsdc": {
+          "settledAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SettledAt",
+            "rid": "ri.PurchaseOrder.settledAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalAmountUsdc": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "TitheAmountUsdc",
-            "rid": "ri.PurchaseOrder.titheAmountUsdc",
+            "displayName": "TotalAmountUsdc",
+            "rid": "ri.PurchaseOrder.totalAmountUsdc",
             "status": {
               "type": "active"
             },
@@ -1492,7 +1736,7 @@
     "SettlementRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1501,18 +1745,18 @@
       },
       "linkTypes": [
         {
-          "apiName": "settledOrder",
+          "apiName": "settlementRecords",
           "cardinality": "ONE",
-          "displayName": "settledOrder",
+          "displayName": "settlementRecords",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PurchaseOrder.order-settles-via-record.SettlementRecord",
+          "linkTypeRid": "ri.PurchaseOrder.order-settled-by-record.SettlementRecord",
           "objectTypeApiName": "PurchaseOrder",
           "status": "ACTIVE"
         },
         {
-          "apiName": "titheAllocations",
+          "apiName": "settlementRecord",
           "cardinality": "MANY",
-          "displayName": "titheAllocations",
+          "displayName": "settlementRecord",
           "linkTypeRid": "ri.SettlementRecord.settlement-allocates-tithe.TitheAllocation",
           "objectTypeApiName": "TitheAllocation",
           "status": "ACTIVE"
@@ -1522,7 +1766,7 @@
         "aliases": [],
         "apiName": "SettlementRecord",
         "datasources": [],
-        "description": "An on-chain settlement event for a purchase order, routed through TitheRouter.",
+        "description": "An on-chain settlement transaction record for a PurchaseOrder, capturing the USDC transfer and routing details.",
         "displayName": "Settlement Record",
         "icon": {
           "color": "#2D72D2",
@@ -1532,6 +1776,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SettlementRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1592,12 +1848,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isConfirmed": {
+          "netAmountUsdc": {
             "dataType": {
-              "type": "boolean"
+              "type": "double"
             },
-            "displayName": "IsConfirmed",
-            "rid": "ri.SettlementRecord.isConfirmed",
+            "displayName": "NetAmountUsdc",
+            "rid": "ri.SettlementRecord.netAmountUsdc",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SettlementRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SettlementRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1616,24 +1896,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "settlementTimestamp": {
+          "settledAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SettlementTimestamp",
-            "rid": "ri.SettlementRecord.settlementTimestamp",
+            "displayName": "SettledAt",
+            "rid": "ri.SettlementRecord.settledAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "titheRoutedUsdc": {
+          "titheAmountUsdc": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "TitheRoutedUsdc",
-            "rid": "ri.SettlementRecord.titheRoutedUsdc",
+            "displayName": "TitheAmountUsdc",
+            "rid": "ri.SettlementRecord.titheAmountUsdc",
             "status": {
               "type": "active"
             },
@@ -1686,7 +1966,7 @@
     "StorefrontCatalog": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1695,19 +1975,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "productListings",
+          "apiName": "catalogRecord",
           "cardinality": "MANY",
-          "displayName": "productListings",
+          "displayName": "catalogRecord",
           "linkTypeRid": "ri.StorefrontCatalog.catalog-contains-listing.ProductListing",
           "objectTypeApiName": "ProductListing",
           "status": "ACTIVE"
         },
         {
-          "apiName": "pdsRecords",
+          "apiName": "catalogRecordViaCatalogPersistedAsPds",
           "cardinality": "MANY",
-          "displayName": "pdsRecords",
-          "linkTypeRid": "ri.StorefrontCatalog.catalog-stored-as-pds-record.PdsRecord",
+          "displayName": "catalogRecordViaCatalogPersistedAsPds",
+          "linkTypeRid": "ri.StorefrontCatalog.catalog-persisted-as-pds.PdsRecord",
           "objectTypeApiName": "PdsRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ec-onchain-storefront-to-repository-anchor.StorefrontCatalog",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ec-onchain-storefront-to-canonical-parent.StorefrontCatalog",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1715,7 +2013,7 @@
         "aliases": [],
         "apiName": "StorefrontCatalog",
         "datasources": [],
-        "description": "A PDS-hosted catalog record that enumerates the products offered by the storefront.",
+        "description": "A published catalog of product listings hosted as an AT Protocol PDS record, serving as the authoritative source of sellable inventory.",
         "displayName": "Storefront Catalog",
         "icon": {
           "color": "#2D72D2",
@@ -1725,6 +2023,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StorefrontCatalog.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "catalogName": {
             "dataType": {
               "type": "string"
@@ -1809,12 +2119,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModified": {
+          "listingCount": {
             "dataType": {
-              "type": "timestamp"
+              "type": "integer"
             },
-            "displayName": "LastModified",
-            "rid": "ri.StorefrontCatalog.lastModified",
+            "displayName": "ListingCount",
+            "rid": "ri.StorefrontCatalog.listingCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StorefrontCatalog.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1833,12 +2155,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "productCount": {
+          "publishedAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "ProductCount",
-            "rid": "ri.StorefrontCatalog.productCount",
+            "displayName": "PublishedAt",
+            "rid": "ri.StorefrontCatalog.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StorefrontCatalog.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1879,7 +2213,7 @@
     "TitheAllocation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1888,9 +2222,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceSettlement",
+          "apiName": "titheAllocations",
           "cardinality": "ONE",
-          "displayName": "sourceSettlement",
+          "displayName": "titheAllocations",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.SettlementRecord.settlement-allocates-tithe.TitheAllocation",
           "objectTypeApiName": "SettlementRecord",
@@ -1901,7 +2235,7 @@
         "aliases": [],
         "apiName": "TitheAllocation",
         "datasources": [],
-        "description": "A record tracking the constitutional 10% Public-Fund tithe split for a settlement.",
+        "description": "A record of the constitutional 10% Public-Fund tithe split applied to a settlement, managed by TitheRouter.",
         "displayName": "Tithe Allocation",
         "icon": {
           "color": "#2D72D2",
@@ -1911,24 +2245,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "allocatedUsdc": {
+          "allocatedAmountUsdc": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "AllocatedUsdc",
-            "rid": "ri.TitheAllocation.allocatedUsdc",
+            "displayName": "AllocatedAmountUsdc",
+            "rid": "ri.TitheAllocation.allocatedAmountUsdc",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "allocationTimestamp": {
+          "allocatedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "AllocationTimestamp",
-            "rid": "ri.TitheAllocation.allocationTimestamp",
+            "displayName": "AllocatedAt",
+            "rid": "ri.TitheAllocation.allocatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "allocationPercent": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "AllocationPercent",
+            "rid": "ri.TitheAllocation.allocationPercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TitheAllocation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1995,24 +2353,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isFinalized": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsFinalized",
-            "rid": "ri.TitheAllocation.isFinalized",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TitheAllocation.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "titheRate": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "TitheRate",
-            "rid": "ri.TitheAllocation.titheRate",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TitheAllocation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "routerAddress": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RouterAddress",
+            "rid": "ri.TitheAllocation.routerAddress",
             "status": {
               "type": "active"
             },
@@ -2049,54 +2419,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ecOnchainStorefrontGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "ecOnchainStorefrontGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ec-onchain-storefront-to-repository-anchor.StorefrontCatalog",
+          "objectTypeApiName": "StorefrontCatalog",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ecOnchainStorefrontDomainItems",
+          "cardinality": "MANY",
+          "displayName": "ecOnchainStorefrontDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ec-onchain-storefront-to-canonical-parent.StorefrontCatalog",
+          "objectTypeApiName": "StorefrontCatalog",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiEc",
-    "description": "Ontology for the ec electronic-commerce storefront whose catalog and orders live as AT Protocol PDS records and whose orders settle on-chain in USDC through TitheRouter's constitutional 10% Public-Fun",
+    "description": "Ontology for a generic on-chain storefront whose catalog and orders live as AT Protocol PDS records and whose orders settle on-chain in USDC routed through a constitutional 10% Public-Fund split.",
     "displayName": "On-Chain Storefront Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-ec-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

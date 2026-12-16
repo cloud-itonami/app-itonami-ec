@@ -17,35 +17,50 @@ import type {
 
 export namespace TitheAllocation {
   export type PropertyKeys =
-    | 'allocatedUsdc'
-    | 'allocationTimestamp'
+    | 'allocatedAmountUsdc'
+    | 'allocatedAt'
+    | 'allocationPercent'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isFinalized'
-    | 'titheRate'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routerAddress'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceSettlement: $SingleLinkAccessor<SettlementRecord>;
+    readonly titheAllocations: $SingleLinkAccessor<SettlementRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllocatedUsdc'
+     *   display name: 'AllocatedAmountUsdc'
      */
-    readonly allocatedUsdc: $PropType['double'] | undefined;
+    readonly allocatedAmountUsdc: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AllocationTimestamp'
+     *   display name: 'AllocatedAt'
      */
-    readonly allocationTimestamp: $PropType['timestamp'] | undefined;
+    readonly allocatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AllocationPercent'
+     */
+    readonly allocationPercent: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +94,21 @@ export namespace TitheAllocation {
     /**
      *   property status: active
      *
-     *   display name: 'IsFinalized'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isFinalized: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TitheRate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly titheRate: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RouterAddress'
+     */
+    readonly routerAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface TitheAllocation extends $ObjectTypeDefinition {
     strictProps: TitheAllocation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TitheAllocation';
-    description: 'A record tracking the constitutional 10% Public-Fund tithe split for a settlement.';
+    description: 'A record of the constitutional 10% Public-Fund tithe split applied to a settlement, managed by TitheRouter.';
     displayName: 'Tithe Allocation';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface TitheAllocation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceSettlement: $ObjectMetadata.Link<SettlementRecord, false>;
+      titheAllocations: $ObjectMetadata.Link<SettlementRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +175,27 @@ export interface TitheAllocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AllocatedUsdc'
+       *   display name: 'AllocatedAmountUsdc'
        */
-      allocatedUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      allocatedAmountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AllocationTimestamp'
+       *   display name: 'AllocatedAt'
        */
-      allocationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      allocatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AllocationPercent'
+       */
+      allocationPercent: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +229,21 @@ export interface TitheAllocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFinalized'
+       *   display name: 'OntologyVerificationState'
        */
-      isFinalized: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TitheRate'
+       *   display name: 'RepositoryAnchorId'
        */
-      titheRate: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RouterAddress'
+       */
+      routerAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

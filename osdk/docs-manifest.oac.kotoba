@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-ec
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.econchainstorefront.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-ec")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "DESIGN.md")
+    (:md/role :doc)
+    (:md/bytes 4381)
+    (:md/sha256 "1123bb308e26b9a1654e5ae4a0b1bb593f1d63557362031ab92ba49242b20caa"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 2107)
+    (:md/sha256 "de8d317ce80b3c541ef72130fc415defe8b91ad94ea4eeedaed04c4a49dafb98"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 6723)
+    (:md/sha256 "dbd44bf9d31f14b811e03ef14c1454d21223e532ef235326aad6bc6b5d563ed0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/adr/0001-typescript-dependency-closure-is-unbuildable.md")
+    (:md/role :adr)
+    (:md/bytes 4908)
+    (:md/sha256 "d8b7a38f24358f15d017f51ab190a18d344b472a9561acce1a937ca017e56be0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/adr/0002-the-closure-is-dead-and-the-repair-was-a-warm-store.md")
+    (:md/role :adr)
+    (:md/bytes 6035)
+    (:md/sha256 "f8ee4d70ce88af5d8cf4545033c174ff5b23c2494f6750242108f35bd07cc835"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 7741)
+    (:md/sha256 "9240bbb5f18b3c2caf0ef4203329d727a8e69d24f3809dca9250cb9bfd6d966e"))
+
+)

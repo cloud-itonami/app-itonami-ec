@@ -18,31 +18,45 @@ import type {
 
 export namespace ProductListing {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currencyCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'inventoryCount'
-    | 'ipfsCid'
-    | 'isActive'
+    | 'ontologyVerificationState'
     | 'productName'
+    | 'repositoryAnchorId'
+    | 'stockQuantity'
     | 'unitPriceUsdc'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly catalogRecord: $SingleLinkAccessor<StorefrontCatalog>;
-    readonly generatedOrders: PurchaseOrder.ObjectSet;
+    readonly listingEntries: $SingleLinkAccessor<StorefrontCatalog>;
+    readonly referencedListings: $SingleLinkAccessor<PurchaseOrder>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrencyCode'
+     */
+    readonly currencyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,27 +84,27 @@ export namespace ProductListing {
     /**
      *   property status: active
      *
-     *   display name: 'InventoryCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly inventoryCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IpfsCid'
-     */
-    readonly ipfsCid: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsActive'
-     */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProductName'
      */
     readonly productName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StockQuantity'
+     */
+    readonly stockQuantity: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface ProductListing extends $ObjectTypeDefinition {
     strictProps: ProductListing.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProductListing';
-    description: 'An individual product entry within the storefront catalog, stored as a PDS record.';
+    description: 'An individual product entry within a StorefrontCatalog, defining what is offered for sale on-chain.';
     displayName: 'Product Listing';
     icon: {
       type: 'blueprint';
@@ -148,14 +162,14 @@ export interface ProductListing extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      catalogRecord: $ObjectMetadata.Link<StorefrontCatalog, false>;
-      generatedOrders: $ObjectMetadata.Link<PurchaseOrder, true>;
+      listingEntries: $ObjectMetadata.Link<StorefrontCatalog, false>;
+      referencedListings: $ObjectMetadata.Link<PurchaseOrder, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +178,21 @@ export interface ProductListing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrencyCode'
+       */
+      currencyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,27 +220,27 @@ export interface ProductListing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InventoryCount'
+       *   display name: 'OntologyVerificationState'
        */
-      inventoryCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IpfsCid'
-       */
-      ipfsCid: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsActive'
-       */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProductName'
        */
       productName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StockQuantity'
+       */
+      stockQuantity: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

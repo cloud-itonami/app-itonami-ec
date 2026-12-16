@@ -18,25 +18,34 @@ import type {
 
 export namespace SettlementRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isConfirmed'
+    | 'netAmountUsdc'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'settledAmountUsdc'
-    | 'settlementTimestamp'
-    | 'titheRoutedUsdc'
+    | 'settledAt'
+    | 'titheAmountUsdc'
     | 'txHash'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly settledOrder: $SingleLinkAccessor<PurchaseOrder>;
-    readonly titheAllocations: TitheAllocation.ObjectSet;
+    readonly settlementRecord: TitheAllocation.ObjectSet;
+    readonly settlementRecords: $SingleLinkAccessor<PurchaseOrder>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,9 +79,21 @@ export namespace SettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsConfirmed'
+     *   display name: 'NetAmountUsdc'
      */
-    readonly isConfirmed: $PropType['boolean'] | undefined;
+    readonly netAmountUsdc: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +103,15 @@ export namespace SettlementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'SettlementTimestamp'
+     *   display name: 'SettledAt'
      */
-    readonly settlementTimestamp: $PropType['timestamp'] | undefined;
+    readonly settledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TitheRoutedUsdc'
+     *   display name: 'TitheAmountUsdc'
      */
-    readonly titheRoutedUsdc: $PropType['double'] | undefined;
+    readonly titheAmountUsdc: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     strictProps: SettlementRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SettlementRecord';
-    description: 'An on-chain settlement event for a purchase order, routed through TitheRouter.';
+    description: 'An on-chain settlement transaction record for a PurchaseOrder, capturing the USDC transfer and routing details.';
     displayName: 'Settlement Record';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,25 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      settledOrder: $ObjectMetadata.Link<PurchaseOrder, false>;
-      titheAllocations: $ObjectMetadata.Link<TitheAllocation, true>;
+      settlementRecord: $ObjectMetadata.Link<TitheAllocation, true>;
+      settlementRecords: $ObjectMetadata.Link<PurchaseOrder, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,9 +221,21 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsConfirmed'
+       *   display name: 'NetAmountUsdc'
        */
-      isConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      netAmountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +245,15 @@ export interface SettlementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SettlementTimestamp'
+       *   display name: 'SettledAt'
        */
-      settlementTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      settledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TitheRoutedUsdc'
+       *   display name: 'TitheAmountUsdc'
        */
-      titheRoutedUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      titheAmountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
