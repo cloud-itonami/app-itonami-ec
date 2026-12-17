@@ -17,23 +17,39 @@ import type {
 
 export namespace PdsRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'collectionName'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isSynced'
-    | 'recordType'
-    | 'recordUri'
-    | 'revisionVersion'
+    | 'ontologyVerificationState'
+    | 'recordDid'
+    | 'recordVersion'
+    | 'repositoryAnchorId'
+    | 'syncedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly hostedCatalog: $SingleLinkAccessor<StorefrontCatalog>;
+    readonly storedCatalogs: StorefrontCatalog.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CollectionName'
+     */
+    readonly collectionName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +89,33 @@ export namespace PdsRecord {
     /**
      *   property status: active
      *
-     *   display name: 'RecordType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recordType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordUri'
+     *   display name: 'RecordDid'
      */
-    readonly recordUri: $PropType['string'] | undefined;
+    readonly recordDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevisionVersion'
+     *   display name: 'RecordVersion'
      */
-    readonly revisionVersion: $PropType['integer'] | undefined;
+    readonly recordVersion: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncedAt'
+     */
+    readonly syncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface PdsRecord extends $ObjectTypeDefinition {
     strictProps: PdsRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PdsRecord';
-    description: 'An AT Protocol Personal Data Server record used to store catalog or order data.';
+    description: 'An AT Protocol Personal Data Server record used to store and version catalog, order, and settlement artifacts.';
     displayName: 'PDS Record';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,30 @@ export interface PdsRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostedCatalog: $ObjectMetadata.Link<StorefrontCatalog, false>;
+      storedCatalogs: $ObjectMetadata.Link<StorefrontCatalog, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CollectionName'
+       */
+      collectionName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +230,33 @@ export interface PdsRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RecordType'
+       *   display name: 'OntologyVerificationState'
        */
-      recordType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordUri'
+       *   display name: 'RecordDid'
        */
-      recordUri: $PropertyDef<'string', 'nullable', 'single'>;
+      recordDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevisionVersion'
+       *   display name: 'RecordVersion'
        */
-      revisionVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      recordVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncedAt'
+       */
+      syncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace settleOrder {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,11 +47,23 @@ export namespace settleOrder {
       nullable: false;
       type: 'string';
     };
-    isConfirmed: {
-      displayName: 'IsConfirmed';
+    isFinal: {
+      displayName: 'IsFinal';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     settledAmountUsdc: {
       displayName: 'SettledAmountUsdc';
@@ -53,14 +71,14 @@ export namespace settleOrder {
       nullable: false;
       type: 'double';
     };
-    settlementTimestamp: {
-      displayName: 'SettlementTimestamp';
+    settledAt: {
+      displayName: 'SettledAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    titheRoutedUsdc: {
-      displayName: 'TitheRoutedUsdc';
+    titheAmountUsdc: {
+      displayName: 'TitheAmountUsdc';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -86,9 +104,11 @@ export namespace settleOrder {
   };
 
   /**
-   * Initiates on-chain USDC settlement for a purchase order via TitheRouter.
+   * Initiates on-chain USDC settlement for a PurchaseOrder on Base L2, creating a SettlementRecord with transaction hash and tithe routing.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,13 +119,17 @@ export namespace settleOrder {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isFinal?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly settledAmountUsdc: ActionParam.PrimitiveType<'double'>;
 
-    readonly settlementTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly settledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly titheRoutedUsdc: ActionParam.PrimitiveType<'double'>;
+    readonly titheAmountUsdc: ActionParam.PrimitiveType<'double'>;
 
     readonly txHash: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +141,7 @@ export namespace settleOrder {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates on-chain USDC settlement for a purchase order via TitheRouter.
+     * Initiates on-chain USDC settlement for a PurchaseOrder on Base L2, creating a SettlementRecord with transaction hash and tithe routing.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: settleOrder.Params,
@@ -132,21 +156,24 @@ export namespace settleOrder {
 }
 
 /**
- * Initiates on-chain USDC settlement for a purchase order via TitheRouter.
+ * Initiates on-chain USDC settlement for a PurchaseOrder on Base L2, creating a SettlementRecord with transaction hash and tithe routing.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isConfirmed]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFinal]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} settledAmountUsdc
- * @param {ActionParam.PrimitiveType<"timestamp">} [settlementTimestamp]
- * @param {ActionParam.PrimitiveType<"double">} titheRoutedUsdc
+ * @param {ActionParam.PrimitiveType<"timestamp">} [settledAt]
+ * @param {ActionParam.PrimitiveType<"double">} titheAmountUsdc
  * @param {ActionParam.PrimitiveType<"string">} txHash
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace settleOrder {
 export interface settleOrder extends ActionDefinition<settleOrder.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'settleOrder';
-    description: 'Initiates on-chain USDC settlement for a purchase order via TitheRouter.';
+    description: 'Initiates on-chain USDC settlement for a PurchaseOrder on Base L2, creating a SettlementRecord with transaction hash and tithe routing.';
     displayName: 'Settle Order';
     modifiedEntities: {
       SettlementRecord: {

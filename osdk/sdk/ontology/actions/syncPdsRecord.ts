@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace syncPdsRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    collectionName: {
+      displayName: 'CollectionName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,23 +59,35 @@ export namespace syncPdsRecord {
       nullable: true;
       type: 'boolean';
     };
-    recordType: {
-      displayName: 'RecordType';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordDid: {
+      displayName: 'RecordDid';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    recordUri: {
-      displayName: 'RecordUri';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    revisionVersion: {
-      displayName: 'RevisionVersion';
+    recordVersion: {
+      displayName: 'RecordVersion';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    syncedAt: {
+      displayName: 'SyncedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +104,13 @@ export namespace syncPdsRecord {
   };
 
   /**
-   * Syncs a PDS record to IPFS and updates its revision version.
+   * Synchronizes a PdsRecord to the AT Protocol Personal Data Server, updating version counter and sync timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly collectionName: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -95,11 +123,15 @@ export namespace syncPdsRecord {
 
     readonly isSynced?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly recordType: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordUri: ActionParam.PrimitiveType<'string'>;
+    readonly recordDid: ActionParam.PrimitiveType<'string'>;
 
-    readonly revisionVersion: ActionParam.PrimitiveType<'integer'>;
+    readonly recordVersion: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly syncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace syncPdsRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Syncs a PDS record to IPFS and updates its revision version.
+     * Synchronizes a PdsRecord to the AT Protocol Personal Data Server, updating version counter and sync timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: syncPdsRecord.Params,
@@ -124,28 +156,32 @@ export namespace syncPdsRecord {
 }
 
 /**
- * Syncs a PDS record to IPFS and updates its revision version.
+ * Synchronizes a PdsRecord to the AT Protocol Personal Data Server, updating version counter and sync timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} collectionName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isSynced]
- * @param {ActionParam.PrimitiveType<"string">} recordType
- * @param {ActionParam.PrimitiveType<"string">} recordUri
- * @param {ActionParam.PrimitiveType<"integer">} revisionVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} recordDid
+ * @param {ActionParam.PrimitiveType<"integer">} recordVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [syncedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface syncPdsRecord extends ActionDefinition<syncPdsRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'syncPdsRecord';
-    description: 'Syncs a PDS record to IPFS and updates its revision version.';
+    description: 'Synchronizes a PdsRecord to the AT Protocol Personal Data Server, updating version counter and sync timestamp.';
     displayName: 'Sync PDS Record';
     modifiedEntities: {
       PdsRecord: {

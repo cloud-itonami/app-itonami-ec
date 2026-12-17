@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ProductListing } from './ProductListing.js';
 import type { PdsRecord } from './PdsRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +20,41 @@ import type {
 
 export namespace StorefrontCatalog {
   export type PropertyKeys =
-    | 'catalogName'
+    | 'canonicalTargetId'
+    | 'catalogDid'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isLive'
-    | 'lastModified'
-    | 'pdsRecordUri'
-    | 'productCount'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
+    | 'revisionDigest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly pdsRecords: PdsRecord.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly hostingRecord: $SingleLinkAccessor<PdsRecord>;
     readonly productListings: ProductListing.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CatalogName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly catalogName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CatalogDid'
+     */
+    readonly catalogDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +88,33 @@ export namespace StorefrontCatalog {
     /**
      *   property status: active
      *
-     *   display name: 'IsLive'
+     *   display name: 'IsActive'
      */
-    readonly isLive: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PdsRecordUri'
+     *   display name: 'PublishedAt'
      */
-    readonly pdsRecordUri: $PropType['string'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProductCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly productCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevisionDigest'
+     */
+    readonly revisionDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +157,7 @@ export interface StorefrontCatalog extends $ObjectTypeDefinition {
     strictProps: StorefrontCatalog.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StorefrontCatalog';
-    description: 'A PDS-hosted catalog record that enumerates the products offered by the storefront.';
+    description: 'A published product catalog stored as an AT Protocol PDS record, serving as the authoritative listing of sellable items.';
     displayName: 'Storefront Catalog';
     icon: {
       type: 'blueprint';
@@ -148,14 +166,16 @@ export interface StorefrontCatalog extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      pdsRecords: $ObjectMetadata.Link<PdsRecord, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      hostingRecord: $ObjectMetadata.Link<PdsRecord, false>;
       productListings: $ObjectMetadata.Link<ProductListing, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +184,15 @@ export interface StorefrontCatalog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CatalogName'
+       *   display name: 'CanonicalTargetId'
        */
-      catalogName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CatalogDid'
+       */
+      catalogDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +226,33 @@ export interface StorefrontCatalog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLive'
+       *   display name: 'IsActive'
        */
-      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PdsRecordUri'
+       *   display name: 'PublishedAt'
        */
-      pdsRecordUri: $PropertyDef<'string', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProductCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      productCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevisionDigest'
+       */
+      revisionDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

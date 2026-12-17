@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishCatalog {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    catalogName: {
-      displayName: 'CatalogName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    catalogDid: {
+      displayName: 'CatalogDid';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,29 +53,35 @@ export namespace publishCatalog {
       nullable: false;
       type: 'string';
     };
-    isLive: {
-      displayName: 'IsLive';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
-    pdsRecordUri: {
-      displayName: 'PdsRecordUri';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revisionDigest: {
+      displayName: 'RevisionDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    productCount: {
-      displayName: 'ProductCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +98,12 @@ export namespace publishCatalog {
   };
 
   /**
-   * Publishes a new storefront catalog as an AT Protocol PDS record and marks it live.
+   * Publishes or updates a StorefrontCatalog as a new AT Protocol PDS record, computing the revision digest and marking it active.
    */
   export interface Params {
-    readonly catalogName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly catalogDid: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +115,15 @@ export namespace publishCatalog {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly pdsRecordUri: ActionParam.PrimitiveType<'string'>;
+    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly productCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revisionDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace publishCatalog {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publishes a new storefront catalog as an AT Protocol PDS record and marks it live.
+     * Publishes or updates a StorefrontCatalog as a new AT Protocol PDS record, computing the revision digest and marking it active.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishCatalog.Params,
@@ -132,29 +148,31 @@ export namespace publishCatalog {
 }
 
 /**
- * Publishes a new storefront catalog as an AT Protocol PDS record and marks it live.
+ * Publishes or updates a StorefrontCatalog as a new AT Protocol PDS record, computing the revision digest and marking it active.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} catalogName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} catalogDid
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isLive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
- * @param {ActionParam.PrimitiveType<"string">} pdsRecordUri
- * @param {ActionParam.PrimitiveType<"integer">} productCount
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} revisionDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishCatalog extends ActionDefinition<publishCatalog.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishCatalog';
-    description: 'Publishes a new storefront catalog as an AT Protocol PDS record and marks it live.';
+    description: 'Publishes or updates a StorefrontCatalog as a new AT Protocol PDS record, computing the revision digest and marking it active.';
     displayName: 'Publish Catalog';
     modifiedEntities: {
       StorefrontCatalog: {
