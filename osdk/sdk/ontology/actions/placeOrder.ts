@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace placeOrder {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    buyerDid: {
+      displayName: 'BuyerDid';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,32 +53,38 @@ export namespace placeOrder {
       nullable: false;
       type: 'string';
     };
-    isSettled: {
-      displayName: 'IsSettled';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    netSettlementUsdc: {
-      displayName: 'NetSettlementUsdc';
+    orderDid: {
+      displayName: 'OrderDid';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'string';
     };
-    orderTimestamp: {
-      displayName: 'OrderTimestamp';
+    placedAt: {
+      displayName: 'PlacedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    orderTotalUsdc: {
-      displayName: 'OrderTotalUsdc';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
-    titheAmountUsdc: {
-      displayName: 'TitheAmountUsdc';
+    settlementStatus: {
+      displayName: 'SettlementStatus';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    totalAmountUsdc: {
+      displayName: 'TotalAmountUsdc';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -86,9 +104,13 @@ export namespace placeOrder {
   };
 
   /**
-   * Creates a purchase order from product listings, computing the tithe split automatically.
+   * Creates a new PurchaseOrder against active ProductListings, recording the buyer DID and computing total USDC amount.
    */
   export interface Params {
+    readonly buyerDid: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +121,17 @@ export namespace placeOrder {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSettled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly netSettlementUsdc: ActionParam.PrimitiveType<'double'>;
+    readonly orderDid: ActionParam.PrimitiveType<'string'>;
 
-    readonly orderTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly placedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly orderTotalUsdc: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly titheAmountUsdc: ActionParam.PrimitiveType<'double'>;
+    readonly settlementStatus?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalAmountUsdc: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace placeOrder {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a purchase order from product listings, computing the tithe split automatically.
+     * Creates a new PurchaseOrder against active ProductListings, recording the buyer DID and computing total USDC amount.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: placeOrder.Params,
@@ -132,29 +156,32 @@ export namespace placeOrder {
 }
 
 /**
- * Creates a purchase order from product listings, computing the tithe split automatically.
+ * Creates a new PurchaseOrder against active ProductListings, recording the buyer DID and computing total USDC amount.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} buyerDid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSettled]
- * @param {ActionParam.PrimitiveType<"double">} netSettlementUsdc
- * @param {ActionParam.PrimitiveType<"timestamp">} [orderTimestamp]
- * @param {ActionParam.PrimitiveType<"double">} orderTotalUsdc
- * @param {ActionParam.PrimitiveType<"double">} titheAmountUsdc
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} orderDid
+ * @param {ActionParam.PrimitiveType<"timestamp">} [placedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [settlementStatus]
+ * @param {ActionParam.PrimitiveType<"double">} totalAmountUsdc
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface placeOrder extends ActionDefinition<placeOrder.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'placeOrder';
-    description: 'Creates a purchase order from product listings, computing the tithe split automatically.';
+    description: 'Creates a new PurchaseOrder against active ProductListings, recording the buyer DID and computing total USDC amount.';
     displayName: 'Place Order';
     modifiedEntities: {
       PurchaseOrder: {

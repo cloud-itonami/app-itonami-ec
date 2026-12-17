@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
-import { ACTION_BINDINGS, ONTOLOGY_RID, type ActionApiName } from "./constants.mts";
+import { ACTION_BINDINGS, CROSS_ONTOLOGY_MODE, ONTOLOGY_RID, type ActionApiName } from "./constants.mts";
 import { computeValidationDigest, createDomainOsdkRuntime, getSchemaSummary } from "./runtime.mts";
 
 const osdkDir = import.meta.dirname;
@@ -28,13 +28,14 @@ describe("cloud-itonami/app-itonami-ec Palantir OSDK & Kotoba OaC", () => {
 
     const oacTxt = readFileSync(join(osdkDir, "ontology.oac.kotoba"), "utf8");
     assert.match(oacTxt, /\(:schema-version "kotoba\/oac\/v1"\)/);
-    assert.match(oacTxt, /\(:status :confirmed\)/);
-    assert.match(oacTxt, /\(:canonical-authority "cloud-itonami\/itonami:ontology\/omise-okaimono-ontology\.kotoba"\)/);
-    const classBlocks = oacTxt.split(/(?=\n  \(class )/g).filter((b) => b.trim().startsWith("(class "));
-    assert.equal(classBlocks.length, 6);
-    for (const block of classBlocks) {
-      assert.match(block, /\(:canonical-class :omise-okaimono\/[A-Za-z0-9]+\)/);
-      assert.doesNotMatch(block, /\(:invariant "Data != Authority; requires VALIDATE_ONLY before execution\."\)/);
+
+    if (CROSS_ONTOLOGY_MODE) {
+      assert.equal(summary.interfaceTypes.length, 0, "Zero duplicate local interfaces in cross-ontology mode");
+      assert.ok(summary.importedInterfaceTypes.includes("gov.DomainGovernedArtifact"));
+      assert.ok(summary.importedObjectTypes.includes("gov.RepositoryAnchor"));
+      assert.ok(summary.crossOntologyLinks.length >= 2, "Expected >= 2 cross-ontology defineLinks");
+      assert.equal(summary.docsManifestPresent, true);
+      assert.match(oacTxt, /\(:imports \[/);
     }
   });
 

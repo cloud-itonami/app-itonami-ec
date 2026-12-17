@@ -1,3 +1,5 @@
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
 export { PdsRecord } from './objects/PdsRecord.js';
 export { ProductListing } from './objects/ProductListing.js';
 export { PurchaseOrder } from './objects/PurchaseOrder.js';

@@ -18,25 +18,33 @@ import type {
 
 export namespace ProductListing {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'inventoryCount'
-    | 'ipfsCid'
-    | 'isActive'
-    | 'productName'
+    | 'inStock'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sku'
+    | 'title'
     | 'unitPriceUsdc'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly catalogRecord: $SingleLinkAccessor<StorefrontCatalog>;
-    readonly generatedOrders: PurchaseOrder.ObjectSet;
+    readonly parentCatalog: $SingleLinkAccessor<StorefrontCatalog>;
+    readonly referencingOrders: $SingleLinkAccessor<PurchaseOrder>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,27 +78,33 @@ export namespace ProductListing {
     /**
      *   property status: active
      *
-     *   display name: 'InventoryCount'
+     *   display name: 'InStock'
      */
-    readonly inventoryCount: $PropType['integer'] | undefined;
+    readonly inStock: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IpfsCid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ipfsCid: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProductName'
+     *   display name: 'Sku'
      */
-    readonly productName: $PropType['string'] | undefined;
+    readonly sku: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Title'
+     */
+    readonly title: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface ProductListing extends $ObjectTypeDefinition {
     strictProps: ProductListing.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProductListing';
-    description: 'An individual product entry within the storefront catalog, stored as a PDS record.';
+    description: 'An individual product entry within a StorefrontCatalog, representing a sellable item with pricing and metadata.';
     displayName: 'Product Listing';
     icon: {
       type: 'blueprint';
@@ -148,19 +162,25 @@ export interface ProductListing extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      catalogRecord: $ObjectMetadata.Link<StorefrontCatalog, false>;
-      generatedOrders: $ObjectMetadata.Link<PurchaseOrder, true>;
+      parentCatalog: $ObjectMetadata.Link<StorefrontCatalog, false>;
+      referencingOrders: $ObjectMetadata.Link<PurchaseOrder, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,27 +214,33 @@ export interface ProductListing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InventoryCount'
+       *   display name: 'InStock'
        */
-      inventoryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      inStock: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IpfsCid'
+       *   display name: 'OntologyVerificationState'
        */
-      ipfsCid: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'RepositoryAnchorId'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProductName'
+       *   display name: 'Sku'
        */
-      productName: $PropertyDef<'string', 'nullable', 'single'>;
+      sku: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Title'
+       */
+      title: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

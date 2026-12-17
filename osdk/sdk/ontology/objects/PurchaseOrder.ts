@@ -18,25 +18,40 @@ import type {
 
 export namespace PurchaseOrder {
   export type PropertyKeys =
+    | 'buyerDid'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSettled'
-    | 'netSettlementUsdc'
-    | 'orderTimestamp'
-    | 'orderTotalUsdc'
-    | 'titheAmountUsdc'
+    | 'ontologyVerificationState'
+    | 'orderDid'
+    | 'placedAt'
+    | 'repositoryAnchorId'
+    | 'settlementStatus'
+    | 'totalAmountUsdc'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly referencedListings: ProductListing.ObjectSet;
     readonly settlementRecords: SettlementRecord.ObjectSet;
-    readonly sourceListing: $SingleLinkAccessor<ProductListing>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuyerDid'
+     */
+    readonly buyerDid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +85,39 @@ export namespace PurchaseOrder {
     /**
      *   property status: active
      *
-     *   display name: 'IsSettled'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSettled: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NetSettlementUsdc'
+     *   display name: 'OrderDid'
      */
-    readonly netSettlementUsdc: $PropType['double'] | undefined;
+    readonly orderDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrderTimestamp'
+     *   display name: 'PlacedAt'
      */
-    readonly orderTimestamp: $PropType['timestamp'] | undefined;
+    readonly placedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrderTotalUsdc'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly orderTotalUsdc: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TitheAmountUsdc'
+     *   display name: 'SettlementStatus'
      */
-    readonly titheAmountUsdc: $PropType['double'] | undefined;
+    readonly settlementStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalAmountUsdc'
+     */
+    readonly totalAmountUsdc: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface PurchaseOrder extends $ObjectTypeDefinition {
     strictProps: PurchaseOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PurchaseOrder';
-    description: 'An order record created when a buyer purchases products from the storefront catalog.';
+    description: 'An order placed by a buyer against the storefront catalog, recorded as an AT Protocol PDS record and pending on-chain settlement.';
     displayName: 'Purchase Order';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,31 @@ export interface PurchaseOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      referencedListings: $ObjectMetadata.Link<ProductListing, true>;
       settlementRecords: $ObjectMetadata.Link<SettlementRecord, true>;
-      sourceListing: $ObjectMetadata.Link<ProductListing, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuyerDid'
+       */
+      buyerDid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +227,39 @@ export interface PurchaseOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSettled'
+       *   display name: 'OntologyVerificationState'
        */
-      isSettled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NetSettlementUsdc'
+       *   display name: 'OrderDid'
        */
-      netSettlementUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      orderDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrderTimestamp'
+       *   display name: 'PlacedAt'
        */
-      orderTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      placedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrderTotalUsdc'
+       *   display name: 'RepositoryAnchorId'
        */
-      orderTotalUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TitheAmountUsdc'
+       *   display name: 'SettlementStatus'
        */
-      titheAmountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
+      settlementStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalAmountUsdc'
+       */
+      totalAmountUsdc: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
